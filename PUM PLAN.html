@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Zajęć - Ratownictwo Medyczne II rok</title>
+    <style>
+        :root {
+            --color-bg-primary: #f8fafc;
+            --color-bg-secondary: #ffffff;
+            --color-text-primary: #1e293b;
+            --color-text-secondary: #64748b;
+            --color-primary: #0ea5e9;
+            --color-primary-hover: #0284c7;
+            --color-border: #e2e8f0;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+            --color-info: #8b5cf6;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-bg-primary: #0f172a;
+                --color-bg-secondary: #1e293b;
+                --color-text-primary: #f1f5f9;
+                --color-text-secondary: #cbd5e1;
+                --color-border: #334155;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--color-bg-secondary);
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: var(--color-primary);
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            font-size: 14px;
+        }
+
+        .search-section {
+            background: var(--color-bg-secondary);
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        #studentSearch {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 16px;
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            transition: all 0.3s;
+        }
+
+        #studentSearch:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        .suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--color-bg-secondary);
+            border: 2px solid var(--color-border);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+        }
+
+        .suggestions.active {
+            display: block;
+        }
+
+        .suggestion-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-item:hover {
+            background: var(--color-bg-primary);
+        }
+
+        .student-info {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .student-info.active {
+            display: block;
+        }
+
+        .student-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .student-groups {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .view-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .view-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: 2px solid var(--color-border);
+            background: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .view-btn:hover {
+            border-color: var(--color-primary);
+            background: var(--color-bg-primary);
+        }
+
+        .view-btn.active {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .schedule-container {
+            background: var(--color-bg-secondary);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .schedule-container.active {
+            display: block;
+        }
+
+        .week-view {
+            overflow-x: auto;
+        }
+
+        .week-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .week-table th {
+            background: var(--color-bg-primary);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid var(--color-border);
+            position: sticky;
+            top: 0;
+        }
+
+        .week-table td {
+            padding: 12px;
+            border: 1px solid var(--color-border);
+            vertical-align: top;
+        }
+
+        .class-item {
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            border-left: 4px solid;
+        }
+
+        .class-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .class-time {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .class-name {
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .class-room {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .list-class-item {
+            background: var(--color-bg-primary);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid;
+        }
+
+        .today-view {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .today-header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .today-date {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 4px;
+        }
+
+        .today-day {
+            font-size: 16px;
+            color: var(--color-text-secondary);
+        }
+
+        .today-classes {
+            display: grid;
+            gap: 16px;
+        }
+
+        .calendar-view {
+            display: grid;
+            gap: 24px;
+        }
+
+        .month-section {
+            background: var(--color-bg-primary);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .month-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--color-primary);
+            text-align: center;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 600;
+            padding: 8px;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            padding: 8px 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .calendar-day:hover {
+            background: var(--color-bg-secondary);
+            border-color: var(--color-primary);
+            transform: scale(1.05);
+        }
+
+        .calendar-day-number {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .calendar-day.has-classes {
+            background: linear-gradient(135deg, var(--color-bg-secondary) 0%, var(--color-bg-primary) 100%);
+            border-color: var(--color-primary);
+        }
+
+        .calendar-day.today {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.3;
+        }
+
+        .class-dots {
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        .class-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+        }
+        
+        .class-dot.subject-medycyna { background: #ef4444; }
+        .class-dot.subject-chirurgia { background: #10b981; }
+        .class-dot.subject-pediatria { background: #f59e0b; }
+        .class-dot.subject-farmakologia { background: #8b5cf6; }
+        .class-dot.subject-choroby { background: #06b6d4; }
+        .class-dot.subject-ortopedia { background: #ec4899; }
+        .class-dot.subject-neurochirugia { background: #6366f1; }
+        .class-dot.subject-jezyk { background: #14b8a6; }
+        .class-dot.subject-wf { background: #84cc16; }
+        .class-dot.subject-ekonomia { background: #f97316; }
+        .class-dot.subject-logika { background: #a855f7; }
+        .class-dot.subject-taktyczna { background: #dc2626; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--color-text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        /* Subject colors */
+        .subject-medycyna { border-color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+        .subject-chirurgia { border-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+        .subject-pediatria { border-color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+        .subject-farmakologia { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.1); }
+        .subject-choroby { border-color: #06b6d4; background: rgba(6, 182, 212, 0.1); }
+        .subject-ortopedia { border-color: #ec4899; background: rgba(236, 72, 153, 0.1); }
+        .subject-neurochirugia { border-color: #6366f1; background: rgba(99, 102, 241, 0.1); }
+        .subject-jezyk { border-color: #14b8a6; background: rgba(20, 184, 166, 0.1); }
+        .subject-wf { border-color: #84cc16; background: rgba(132, 204, 22, 0.1); }
+        .subject-ekonomia { border-color: #f97316; background: rgba(249, 115, 22, 0.1); }
+        .subject-logika { border-color: #a855f7; background: rgba(168, 85, 247, 0.1); }
+        .subject-taktyczna { border-color: #dc2626; background: rgba(220, 38, 38, 0.1); }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 24px;
+            padding: 20px;
+            background: var(--color-bg-primary);
+            border-radius: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .view-controls {
+                flex-direction: column;
+            }
+
+            .view-btn {
+                min-width: 100%;
+            }
+
+            .week-table {
+                font-size: 12px;
+            }
+
+            .legend {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📅 Plan Zajęć - Ratownictwo Medyczne</h1>
+            <p class="subtitle">II rok studiów stacjonarnych | Semestr zimowy 2025/2026 | PUM Szczecin</p>
+        </header>
+
+        <div class="search-section">
+            <div class="search-box">
+                <input 
+                    type="text" 
+                    id="studentSearch" 
+                    placeholder="🔍 Wpisz imię i nazwisko studenta..."
+                    autocomplete="off"
+                >
+                <div class="suggestions" id="suggestions"></div>
+            </div>
+
+            <div class="student-info" id="studentInfo">
+                <div class="student-name" id="studentName"></div>
+                <div class="student-groups" id="studentGroups"></div>
+            </div>
+        </div>
+
+        <div class="view-controls" id="viewControls" style="display: none;">
+            <button class="view-btn active" data-view="week">📊 Widok tygodniowy</button>
+            <button class="view-btn" data-view="today">📅 Dzisiaj</button>
+            <button class="view-btn" data-view="calendar">📆 Kalendarz</button>
+        </div>
+
+        <div class="schedule-container active" id="weekView">
+            <div class="empty-state">
+                <div class="empty-icon">👤</div>
+                <h3>Wybierz studenta, aby wyświetlić plan zajęć</h3>
+                <p>Zacznij wpisywać imię i nazwisko w polu powyżej</p>
+            </div>
+        </div>
+
+        <div class="schedule-container" id="todayView">
+            <div class="today-view"></div>
+        </div>
+
+        <div class="schedule-container" id="calendarView">
+            <div class="calendar-view"></div>
+        </div>
+    </div>
+
+    <script>
+        const students = [
+            { name: 'Bartoszewicz Paweł', groups: { S: 'S1', kl: 'kl1', JW: 'JW1', small: 'a', capital: 'A' }},
+            { name: 'Chrobak Maja', groups: { S: 'S1', kl: 'kl1', JW: 'JW1', small: 'a', capital: 'A' }},
+            { name: 'Goluch Oskar', groups: { S: 'S1', kl: 'kl1', JW: 'JW1', small: 'a', capital: 'A' }},
+            { name: 'Górnik Hubert', groups: { S: 'S1', kl: 'kl1', JW: 'JW1', small: 'a', capital: 'A' }},
+            { name: 'Grabowska Wiktoria', groups: { S: 'S1', kl: 'kl1', JW: 'JW1', small: 'a', capital: 'A' }},
+            { name: 'Grochowska Oliwia', groups: { S: 'S1', kl: 'kl1', JW: 'JW1', small: 'a', capital: 'A' }},
+            { name: 'Harmoza Tomasz', groups: { S: 'S1', kl: 'kl2', JW: 'JW1', small: 'a', capital: 'A' }},
+            { name: 'Kałużna Aleksandra', groups: { S: 'S1', kl: 'kl2', JW: 'JW1', small: 'a', capital: 'A' }},
+            { name: 'Karlik Tymoteusz', groups: { S: 'S1', kl: 'kl2', JW: 'JW1', small: 'b', capital: 'A' }},
+            { name: 'Konarski Kacper', groups: { S: 'S1', kl: 'kl2', JW: 'JW1', small: 'b', capital: 'A' }},
+            { name: 'Korwin-Piotrowska Zuzanna', groups: { S: 'S1', kl: 'kl2', JW: 'JW1', small: 'b', capital: 'A' }},
+            { name: 'Kretner Kacper', groups: { S: 'S1', kl: 'kl2', JW: 'JW1', small: 'b', capital: 'A' }},
+            { name: 'Ludynia Artur', groups: { S: 'S1', kl: 'kl3', JW: 'JW1', small: 'b', capital: 'B' }},
+            { name: 'Ładziak Nadia', groups: { S: 'S1', kl: 'kl3', JW: 'JW1', small: 'b', capital: 'B' }},
+            { name: 'Mordak Maja', groups: { S: 'S1', kl: 'kl3', JW: 'JW1', small: 'b', capital: 'B' }},
+            { name: 'Nowak Jakub', groups: { S: 'S1', kl: 'kl3', JW: 'JW1', small: 'b', capital: 'B' }},
+            { name: 'Osuch Nicola', groups: { S: 'S1', kl: 'kl3', JW: 'JW1', small: 'c', capital: 'B' }},
+            { name: 'Poseżny Szymon', groups: { S: 'S1', kl: 'kl3', JW: 'JW1', small: 'c', capital: 'B' }},
+            { name: 'Rusin Kaja', groups: { S: 'S1', kl: 'kl4', JW: 'JW2', small: 'c', capital: 'B' }},
+            { name: 'Rybarczyk Adrian', groups: { S: 'S1', kl: 'kl4', JW: 'JW2', small: 'c', capital: 'B' }},
+            { name: 'Sech Aleksander', groups: { S: 'S1', kl: 'kl4', JW: 'JW2', small: 'c', capital: 'B' }},
+            { name: 'Witkowski Maciej', groups: { S: 'S1', kl: 'kl4', JW: 'JW2', small: 'c', capital: 'B' }},
+            { name: 'Szewczyk Piotr', groups: { S: 'S1', kl: 'kl4', JW: 'JW2', small: 'd', capital: 'B' }},
+            { name: 'Walkowiak Antoni', groups: { S: 'S1', kl: 'kl4', JW: 'JW2', small: 'd', capital: 'B' }},
+            { name: 'Wiórowski Hubert', groups: { S: 'S1', kl: 'kl5', JW: 'JW2', small: 'd', capital: 'C' }},
+            { name: 'Wisiński Piotr', groups: { S: 'S1', kl: 'kl5', JW: 'JW2', small: 'd', capital: 'C' }},
+            { name: 'Wiśniewski Bartosz', groups: { S: 'S1', kl: 'kl5', JW: 'JW2', small: 'd', capital: 'C' }},
+            { name: 'Sobek Antoni', groups: { S: 'S1', kl: 'kl5', JW: 'JW2', small: 'd', capital: 'C' }},
+            { name: 'Wodnicki Kacper', groups: { S: 'S1', kl: 'kl5', JW: 'JW2', small: 'd', capital: 'C' }},
+            { name: 'Wolski Piotr', groups: { S: 'S1', kl: 'kl5', JW: 'JW2', small: 'd', capital: 'C' }},
+            { name: 'Żygadło Juliusz', groups: { S: 'S1', kl: 'kl6', JW: 'JW2', small: 'e', capital: 'C' }},
+            { name: 'Wróblewski Kacper', groups: { S: 'S1', kl: 'kl6', JW: 'JW2', small: 'e', capital: 'C' }},
+            { name: 'Mądrzak Miłosz', groups: { S: 'S1', kl: 'kl6', JW: 'JW2', small: 'e', capital: 'C' }},
+            { name: 'Mróz Dominik', groups: { S: 'S1', kl: 'kl6', JW: 'JW2', small: 'e', capital: 'C' }},
+            { name: 'Ostaszewski Bartosz', groups: { S: 'S1', kl: 'kl6', JW: 'JW2', small: 'e', capital: 'C' }},
+            { name: 'Domaradzka Olga', groups: { S: 'S1', kl: 'kl6', JW: 'JW2', small: 'e', capital: 'C' }},
+            { name: 'Bebacz Natalia', groups: { S: 'S1', kl: 'kl6', JW: 'JW2', small: 'e', capital: 'C' }}
+        ];
+
+        const schedule = [
+            // Poniedziałek
+            { day: 'Poniedziałek', time: '08:00-10:15', subject: 'Wychowanie fizyczne', group: 'JW1', room: 'SWFiS', dates: '20.10-03.11.2025' },
+            { day: 'Poniedziałek', time: '16:00-18:15', subject: 'Język obcy', group: 'JW1', room: 'SPNJO', dates: '09.02.2026' },
+            { day: 'Poniedziałek', time: '12:00-15:00', subject: 'Ortopedia i traumatologia narządu ruchu', group: 'B', room: 'CSM', dates: '19.01-09.02.2026' },
+            { day: 'Poniedziałek', time: '15:30-19:15', subject: 'Choroby wewnętrzne z elementami onkologii', group: 'C', room: 'CSM', dates: '15.12.2025-12.01.2026' },
+            { day: 'Poniedziałek', time: '08:00-11:45', subject: 'Pediatria', group: 'A', room: 'CSM', dates: '02.02.2026' },
+            { day: 'Poniedziałek', time: '08:00-11:45', subject: 'Pediatria', group: 'C', room: 'CSM', dates: '09.02.2026' },
+            { day: 'Poniedziałek', time: '16:15-20:00', subject: 'Neurochirugia', group: 'B', room: 'CSM', dates: '19.01-26.01.2026' },
+            { day: 'Poniedziałek', time: '08:00-11:45', subject: 'Medycyna taktyczna', group: 'A', room: 'CSM', dates: '15.12.2025-26.01.2026' },
+            { day: 'Poniedziałek', time: '08:00-11:45', subject: 'Chirurgia', group: 'c', room: 'CSM', dates: '19.01-26.01.2026' },
+            { day: 'Poniedziałek', time: '12:15-15:15', subject: 'Ortopedia i traumatologia narządu ruchu', group: 'kl5', room: 'KOTiONR', dates: '15.12.2025-02.02.2026' },
+            { day: 'Poniedziałek', time: '13:00-16:45', subject: 'Chirurgia', group: 'kl3', room: 'KChOTiChW', dates: '15.12.2025-12.01.2026' },
+            { day: 'Poniedziałek', time: '08:00-11:45', subject: 'Chirurgia', group: 'kl4', room: 'KChOTiChW', dates: '15.12.2025-12.01.2026' },
+            { day: 'Poniedziałek', time: '12:00-15:45', subject: 'Medycyna ratunkowa', group: 'kl1', room: 'CSM', dates: '06.10.2025-02.02.2026' },
+            { day: 'Poniedziałek', time: '12:00-15:45', subject: 'Medycyna ratunkowa', group: 'kl2', room: 'CSM', dates: '06.10.2025-02.02.2026' },
+            { day: 'Poniedziałek', time: '08:00-11:45', subject: 'Medycyna ratunkowa', group: 'kl5', room: 'CSM', dates: '06.10.2025-02.02.2026' },
+            { day: 'Poniedziałek', time: '08:00-11:45', subject: 'Medycyna ratunkowa', group: 'kl6', room: 'CSM', dates: '06.10.2025-02.02.2026' },
+            { day: 'Poniedziałek', time: '16:00-17:30', subject: 'Farmakologia z toksykologią', group: 'S1', room: 'MCD 2 s.209B', dates: '13.10-17.11.2025' },
+            
+            // Wtorek
+            { day: 'Wtorek', time: '18:30-20:45', subject: 'Język obcy', group: 'JW1', room: 'SPNJO', dates: '14-21.10.2025' },
+            { day: 'Wtorek', time: '16:00-18:15', subject: 'Język obcy', group: 'JW2', room: 'SPNJO', dates: '14-21.10.2025' },
+            { day: 'Wtorek', time: '16:30-18:45', subject: 'Język obcy', group: 'JW2', room: 'SPNJO', dates: '13.01-10.02.2026' },
+            { day: 'Wtorek', time: '16:15-20:00', subject: 'Choroby wewnętrzne z elementami onkologii', group: 'A', room: 'CSM', dates: '16.12.2025-13.01.2026' },
+            { day: 'Wtorek', time: '16:00-19:45', subject: 'Pediatria', group: 'A', room: 'CSM', dates: '03.02.2026' },
+            { day: 'Wtorek', time: '12:00-15:45', subject: 'Pediatria', group: 'B', room: 'CSM', dates: '03.02.2026' },
+            { day: 'Wtorek', time: '08:00-11:45', subject: 'Medycyna ratunkowa', group: 'A', room: 'CSM', dates: '03-10.02.2026' },
+            { day: 'Wtorek', time: '08:00-11:45', subject: 'Medycyna ratunkowa', group: 'B', room: 'CSM', dates: '03-10.02.2026' },
+            { day: 'Wtorek', time: '12:00-15:45', subject: 'Medycyna ratunkowa', group: 'C', room: 'CSM', dates: '03-10.02.2026' },
+            { day: 'Wtorek', time: '12:15-16:00', subject: 'Chirurgia', group: 'b', room: 'CSM', dates: '20-27.01.2026' },
+            { day: 'Wtorek', time: '12:30-15:30', subject: 'Ortopedia i traumatologia narządu ruchu', group: 'kl1', room: 'KOTiONR', dates: '16.12.2025-03.02.2026' },
+            { day: 'Wtorek', time: '08:00-11:00', subject: 'Ortopedia i traumatologia narządu ruchu', group: 'kl6', room: 'KOTiONR', dates: '16.12.2025-03.02.2026' },
+            { day: 'Wtorek', time: '08:00-11:45', subject: 'Chirurgia', group: 'kl1', room: 'KChOTiChW', dates: '16.12.2025-13.01.2026' },
+            { day: 'Wtorek', time: '12:00-15:45', subject: 'Chirurgia', group: 'kl2', room: 'KChOTiChW', dates: '16.12.2025-13.01.2026' },
+            
+            // Środa
+            { day: 'Środa', time: '16:00-18:15', subject: 'Wychowanie fizyczne', group: 'JW1', room: 'SWFiS', dates: '08-15.10.2025' },
+            { day: 'Środa', time: '16:15-18:30', subject: 'Język obcy', group: 'JW2', room: 'SPNJO', dates: '11.02.2026' },
+            { day: 'Środa', time: '08:45-11:45', subject: 'Ortopedia i traumatologia narządu ruchu', group: 'A', room: 'CSM', dates: '14.01-11.02.2026' },
+            { day: 'Środa', time: '12:30-15:30', subject: 'Ortopedia i traumatologia narządu ruchu', group: 'C', room: 'CSM', dates: '14.01-11.02.2026' },
+            { day: 'Środa', time: '16:00-19:45', subject: 'Pediatria', group: 'B', room: 'CSM', dates: '04.02.2026' },
+            { day: 'Środa', time: '08:00-11:45', subject: 'Pediatria', group: 'C', room: 'CSM', dates: '04.02.2026' },
+            { day: 'Środa', time: '16:00-19:45', subject: 'Neurochirugia', group: 'A', room: 'CSM', dates: '14-21.01.2026' },
+            { day: 'Środa', time: '08:00-11:45', subject: 'Neurochirugia', group: 'C', room: 'CSM', dates: '14-21.01.2026' },
+            { day: 'Środa', time: '12:00-15:45', subject: 'Medycyna taktyczna', group: 'B', room: 'CSM', dates: '14.01-04.02.2026' },
+            { day: 'Środa', time: '16:00-19:45', subject: 'Medycyna taktyczna', group: 'C', room: 'CSM', dates: '14.01-04.02.2026' },
+            { day: 'Środa', time: '12:00-15:45', subject: 'Chirurgia', group: 'a', room: 'CSM', dates: '21-28.01.2026' },
+            { day: 'Środa', time: '08:00-11:45', subject: 'Medycyna ratunkowa', group: 'kl3', room: 'CSM', dates: '08.10.2025-28.01.2026' },
+            { day: 'Środa', time: '08:00-11:45', subject: 'Medycyna ratunkowa', group: 'kl4', room: 'CSM', dates: '08.10.2025-28.01.2026' },
+            
+            // Czwartek
+            { day: 'Czwartek', time: '16:00-18:15', subject: 'Język obcy', group: 'JW1', room: 'SPNJO', dates: '30.10.2025' },
+            { day: 'Czwartek', time: '18:15-20:30', subject: 'Język obcy', group: 'JW1', room: 'SPNJO', dates: '15-29.01.2026' },
+            { day: 'Czwartek', time: '16:30-18:45', subject: 'Język obcy', group: 'JW1', room: 'SPNJO', dates: '05-12.02.2026' },
+            { day: 'Czwartek', time: '18:30-20:45', subject: 'Język obcy', group: 'JW2', room: 'SPNJO', dates: '30.10.2025' },
+            { day: 'Czwartek', time: '08:00-11:45', subject: 'Choroby wewnętrzne z elementami onkologii', group: 'B', room: 'CSM', dates: '04-11.12.2025' },
+            { day: 'Czwartek', time: '12:00-15:45', subject: 'Chirurgia', group: 'd', room: 'CSM', dates: '05-12.02.2026' },
+            { day: 'Czwartek', time: '08:00-11:45', subject: 'Chirurgia', group: 'e', room: 'CSM', dates: '15-22.01.2026' },
+            { day: 'Czwartek', time: '08:00-11:00', subject: 'Ortopedia i traumatologia narządu ruchu', group: 'kl2', room: 'KOTiONR', dates: '18.12.2025-29.01.2026' },
+            { day: 'Czwartek', time: '14:30-17:30', subject: 'Ortopedia i traumatologia narządu ruchu', group: 'kl3', room: 'KOTiONR', dates: '18.12.2025-29.01.2026' },
+            { day: 'Czwartek', time: '11:15-14:15', subject: 'Ortopedia i traumatologia narządu ruchu', group: 'kl4', room: 'KOTiONR', dates: '18.12.2025-29.01.2026' },
+            { day: 'Czwartek', time: '08:00-11:45', subject: 'Chirurgia', group: 'kl5', room: 'KChOTiChW', dates: '18.12.2025-08.01.2026' },
+            { day: 'Czwartek', time: '12:30-16:15', subject: 'Chirurgia', group: 'kl6', room: 'KChOTiChW', dates: '18.12.2025-08.01.2026' },
+
+            { day: 'Czwartek', time: '12:00-15:45', subject: 'Chirurgia', group: 'd', room: 'CSM', dates: '05.02.2026' },
+            { day: 'Czwartek', time: '12:00-15:45', subject: 'Chirurgia', group: 'd', room: 'CSM', dates: '12.02.2026' },
+                        
+            // Piątek
+            { day: 'Piątek', time: '08:00-10:15', subject: 'Wychowanie fizyczne', group: 'JW2', room: 'SWFiS', dates: '12.12.2025-23.01.2026' },
+            { day: 'Piątek', time: '16:00-18:15', subject: 'Język obcy', group: 'JW1', room: 'SPNJO', dates: '17.10.2025' },
+            { day: 'Piątek', time: '18:30-20:45', subject: 'Język obcy', group: 'JW2', room: 'SPNJO', dates: '17.10.2025' },
+            { day: 'Piątek', time: '08:00-11:00', subject: 'Logika', group: '1', room: 'Rektorat s.215', dates: '28.11.2025-09.01.2026' },
+            { day: 'Piątek', time: '11:15-14:15', subject: 'Logika', group: '2', room: 'Rektorat s.215', dates: '28.11.2025-09.01.2026' },
+            { day: 'Piątek', time: '11:45-14:45', subject: 'Farmakologia z toksykologią', group: '1', room: 'WNZ s.204', dates: '28.11.2025-09.01.2026' },
+            { day: 'Piątek', time: '08:00-11:00', subject: 'Ortopedia i traumatologia narządu ruchu', group: 'B', room: 'CSM', dates: '30.01.2026' }
+        ];
+
+        let currentStudent = null;
+        let currentView = 'week';
+
+        const searchInput = document.getElementById('studentSearch');
+        const suggestionsBox = document.getElementById('suggestions');
+        const studentInfo = document.getElementById('studentInfo');
+        const viewControls = document.getElementById('viewControls');
+
+        function getSubjectClass(subject) {
+            const lower = subject.toLowerCase();
+            if (lower.includes('medycyna ratunkowa')) return 'subject-medycyna';
+            if (lower.includes('chirurgia')) return 'subject-chirurgia';
+            if (lower.includes('pediatria')) return 'subject-pediatria';
+            if (lower.includes('farmakologia')) return 'subject-farmakologia';
+            if (lower.includes('choroby')) return 'subject-choroby';
+            if (lower.includes('ortopedia')) return 'subject-ortopedia';
+            if (lower.includes('neurochirugia')) return 'subject-neurochirugia';
+            if (lower.includes('język')) return 'subject-jezyk';
+            if (lower.includes('wychowanie')) return 'subject-wf';
+            if (lower.includes('ekonomia')) return 'subject-ekonomia';
+            if (lower.includes('logika')) return 'subject-logika';
+            if (lower.includes('taktyczna')) return 'subject-taktyczna';
+            return 'subject-medycyna';
+        }
+
+        function showSuggestions(query) {
+            const filtered = students.filter(s => 
+                s.name.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            if (filtered.length === 0 || query === '') {
+                suggestionsBox.classList.remove('active');
+                return;
+            }
+
+            suggestionsBox.innerHTML = filtered.map(student => `
+                <div class="suggestion-item" data-student="${student.name}">
+                    ${student.name}
+                </div>
+            `).join('');
+            
+            suggestionsBox.classList.add('active');
+
+            document.querySelectorAll('.suggestion-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    selectStudent(this.dataset.student);
+                });
+            });
+        }
+
+        function selectStudent(name) {
+            currentStudent = students.find(s => s.name === name);
+            searchInput.value = name;
+            suggestionsBox.classList.remove('active');
+            
+            document.getElementById('studentName').textContent = currentStudent.name;
+            document.getElementById('studentGroups').textContent = 
+                `Grupy: ${currentStudent.groups.S}, ${currentStudent.groups.kl}, ${currentStudent.groups.JW}, ${currentStudent.groups.small}, ${currentStudent.groups.capital}`;
+            
+            studentInfo.classList.add('active');
+            viewControls.style.display = 'flex';
+            
+            renderSchedule();
+        }
+
+        function parseDate(dateStr) {
+            if (dateStr.includes('-')) {
+                const parts = dateStr.split('-');
+                const [start, end] = parts;
+                const startParts = start.trim().split('.');
+                const endParts = end.trim().split('.');
+                
+                const startDay = parseInt(startParts[0]);
+                const startMonth = parseInt(startParts[1]) - 1;
+                const startYear = startParts[2] ? parseInt(startParts[2]) : 
+                                 (startMonth >= 10 ? 2025 : 2026);
+                
+                const endDay = parseInt(endParts[0]);
+                const endMonth = parseInt(endParts[1]) - 1;
+                const endYear = endParts[2] ? parseInt(endParts[2]) : 
+                               (endMonth >= 10 ? 2025 : 2026);
+                
+                return {
+                    start: new Date(startYear, startMonth, startDay),
+                    end: new Date(endYear, endMonth, endDay)
+                };
+            } else {
+                const parts = dateStr.trim().split('.');
+                const day = parseInt(parts[0]);
+                const month = parseInt(parts[1]) - 1;
+                const year = parts[2] ? parseInt(parts[2]) : 
+                           (month >= 10 ? 2025 : 2026);
+                
+                const date = new Date(year, month, day);
+                return {
+                    start: date,
+                    end: date
+                };
+            }
+        }
+
+        function isClassActive(classItem, targetDate) {
+            const dateRange = parseDate(classItem.dates);
+            if (!dateRange) return true;
+            
+            const target = new Date(targetDate);
+            target.setHours(0, 0, 0, 0);
+            
+            return target >= dateRange.start && target <= dateRange.end;
+        }
+
+        function studentHasClass(classItem, targetDate = null) {
+            const group = classItem.group;
+            const g = currentStudent.groups;
+            
+            const hasGroup = group === g.S || group === g.kl || group === g.JW || 
+                            group === g.small || group === g.capital ||
+                            group === 'W' || group === '1' || group === '2';
+            
+            if (!hasGroup) return false;
+            if (!targetDate) return true;
+            
+            return isClassActive(classItem, targetDate);
+        }
+
+        function getTodayClasses() {
+            const today = new Date();
+            const dayNames = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+            const todayName = dayNames[today.getDay()];
+            
+            return schedule.filter(c => 
+                c.day === todayName && 
+                studentHasClass(c, today)
+            ).sort((a, b) => a.time.localeCompare(b.time));
+        }
+
+        function getClassesForDate(date) {
+            if (!currentStudent) return [];
+            
+            const dayNames = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+            const dayName = dayNames[date.getDay()];
+            
+            return schedule.filter(c => 
+                c.day === dayName && 
+                studentHasClass(c, date)
+            );
+        }
+
+        function renderTodayView() {
+            const today = new Date();
+            const dayNames = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+            const monthNames = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 
+                              'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+            
+            const todayClasses = getTodayClasses();
+            const todayView = document.getElementById('todayView').querySelector('.today-view');
+            
+            const dateStr = `${today.getDate()} ${monthNames[today.getMonth()]} ${today.getFullYear()}`;
+            const dayStr = dayNames[today.getDay()];
+            
+            if (todayClasses.length === 0) {
+                todayView.innerHTML = `
+                    <div class="today-header">
+                        <div class="today-date">${dateStr}</div>
+                        <div class="today-day">${dayStr}</div>
+                    </div>
+                    <div class="empty-state">
+                        <div class="empty-icon">🎉</div>
+                        <h3>Brak zajęć dzisiaj!</h3>
+                        <p>Możesz odpocząć lub nadrobić zaległości</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            todayView.innerHTML = `
+                <div class="today-header">
+                    <div class="today-date">${dateStr}</div>
+                    <div class="today-day">${dayStr}</div>
+                </div>
+                <div class="today-classes">
+                    ${todayClasses.map(c => `
+                        <div class="list-class-item ${getSubjectClass(c.subject)}">
+                            <div class="class-time">🕐 ${c.time}</div>
+                            <div class="class-name"><strong>${c.subject}</strong></div>
+                            <div class="class-room">📍 ${c.room} | Grupa: ${c.group}</div>
+                            <div class="class-room">📅 ${c.dates}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderCalendarView() {
+            if (!currentStudent) {
+                const calendarView = document.getElementById('calendarView').querySelector('.calendar-view');
+                calendarView.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><h3>Wybierz studenta</h3></div>';
+                return;
+            }
+            
+            const calendarView = document.getElementById('calendarView').querySelector('.calendar-view');
+            const today = new Date();
+            
+            const months = [];
+            for (let i = -1; i <= 2; i++) {
+                const date = new Date(today.getFullYear(), today.getMonth() + i, 1);
+                months.push(date);
+            }
+            
+            calendarView.innerHTML = `
+                <div style="margin-bottom: 20px; text-align: center; color: var(--color-text-secondary); font-size: 14px;">
+                    Kliknij na dzień, aby zobaczyć zajęcia
+                </div>
+                ${months.map(month => {
+                    const monthName = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec',
+                                      'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'][month.getMonth()];
+                    
+                    return `
+                        <div class="month-section">
+                            <div class="month-title">${monthName} ${month.getFullYear()}</div>
+                            ${renderMonthGrid(month)}
+                        </div>
+                    `;
+                }).join('')}
+            `;
+        }
+
+        function renderMonthGrid(month) {
+            const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
+            const lastDay = new Date(month.getFullYear(), month.getMonth() + 1, 0);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            let startDay = firstDay.getDay() - 1;
+            if (startDay === -1) startDay = 6;
+            
+            const daysInMonth = lastDay.getDate();
+            const prevMonthDays = new Date(month.getFullYear(), month.getMonth(), 0).getDate();
+            
+            let html = '<div class="calendar-grid">';
+            
+            ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nie'].forEach(day => {
+                html += `<div class="calendar-day-header">${day}</div>`;
+            });
+            
+            for (let i = startDay - 1; i >= 0; i--) {
+                html += `<div class="calendar-day other-month"><div class="calendar-day-number">${prevMonthDays - i}</div></div>`;
+            }
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(month.getFullYear(), month.getMonth(), day);
+                const classes = getClassesForDate(date);
+                
+                const isToday = date.getTime() === today.getTime();
+                const hasClasses = classes.length > 0;
+                
+                const classNames = ['calendar-day'];
+                if (isToday) classNames.push('today');
+                if (hasClasses) classNames.push('has-classes');
+                
+                const dots = classes.slice(0, 6).map(c => 
+                    `<div class="class-dot ${getSubjectClass(c.subject)}"></div>`
+                ).join('');
+                
+                const dateStr = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+                
+                html += `
+                    <div class="${classNames.join(' ')}" data-date="${dateStr}" title="${classes.map(c => c.subject).join(', ')}">
+                        <div class="calendar-day-number">${day}</div>
+                        ${hasClasses ? `<div class="class-dots">${dots}</div>` : ''}
+                    </div>
+                `;
+            }
+            
+            const totalCells = startDay + daysInMonth;
+            const remainingCells = 7 - (totalCells % 7);
+            if (remainingCells < 7) {
+                for (let i = 1; i <= remainingCells; i++) {
+                    html += `<div class="calendar-day other-month"><div class="calendar-day-number">${i}</div></div>`;
+                }
+            }
+            
+            html += '</div>';
+            return html;
+        }
+
+        function renderWeekView() {
+            const days = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek'];
+            const today = new Date();
+            const currentWeek = getCurrentWeekDates();
+            
+            const scheduleByDay = {};
+            days.forEach((day, index) => {
+                const dayDate = currentWeek[index];
+                const dayClasses = schedule.filter(c => 
+                    c.day === day && studentHasClass(c, dayDate)
+                ).sort((a, b) => a.time.localeCompare(b.time));
+                
+                scheduleByDay[day] = dayClasses;
+            });
+
+            const weekView = document.getElementById('weekView');
+            weekView.innerHTML = `
+                <div class="week-view" style="overflow-x: auto;">
+                    <div style="min-width: 900px; position: relative;">
+                        <div style="display: flex; border-bottom: 2px solid var(--color-border); padding: 12px 0;">
+                            <div style="width: 80px; flex-shrink: 0; font-weight: 600;">Godzina</div>
+                            ${days.map((day, i) => `
+                                <div style="flex: 1; text-align: center; font-weight: 600; padding: 0 8px;">
+                                    ${day}<br>
+                                    <span style="font-size: 12px; color: var(--color-text-secondary);">
+                                        ${currentWeek[i].getDate()}.${(currentWeek[i].getMonth() + 1).toString().padStart(2, '0')}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ${generateGoogleStyleSchedule(scheduleByDay, days)}
+                    </div>
+                </div>
+                ${renderLegend()}
+            `;
+        }
+
+        function getCurrentWeekDates() {
+            const today = new Date();
+            const dayOfWeek = today.getDay();
+            const monday = new Date(today);
+            monday.setDate(today.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
+            
+            const weekDates = [];
+            for (let i = 0; i < 5; i++) {
+                const date = new Date(monday);
+                date.setDate(monday.getDate() + i);
+                weekDates.push(date);
+            }
+            return weekDates;
+        }
+
+        function generateGoogleStyleSchedule(scheduleByDay, days) {
+            const hours = Array.from({length: 14}, (_, i) => i + 7);
+            const hourHeight = 60;
+            
+            let html = '<div style="display: flex;">';
+            html += '<div style="width: 70px; flex-shrink: 0;">';
+            
+            hours.forEach(hour => {
+                html += `
+                    <div style="height: ${hourHeight}px; border-top: 1px solid var(--color-border); padding: 4px 8px; font-size: 11px; color: var(--color-text-secondary); text-align: right;">
+                        ${hour}:00
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            html += '<div style="flex: 1; display: flex; position: relative;">';
+            
+            days.forEach((day, dayIndex) => {
+                html += `<div style="flex: 1; border-left: 1px solid var(--color-border); position: relative;">`;
+                
+                hours.forEach(() => {
+                    html += `<div style="height: ${hourHeight}px; border-top: 1px solid var(--color-border);"></div>`;
+                });
+                
+                const dayClasses = scheduleByDay[day];
+                dayClasses.forEach(classItem => {
+                    const [startTime, endTime] = classItem.time.split('-');
+                    const [startHour, startMin] = startTime.split(':').map(Number);
+                    const [endHour, endMin] = endTime.split(':').map(Number);
+                    
+                    const startOffset = ((startHour - 7) * hourHeight) + (startMin / 60 * hourHeight);
+                    const duration = ((endHour - startHour) * hourHeight) + ((endMin - startMin) / 60 * hourHeight);
+                    
+                    html += `
+                        <div style="
+                            position: absolute;
+                            left: 4px;
+                            right: 4px;
+                            top: ${startOffset}px;
+                            height: ${duration}px;
+                            padding: 6px;
+                            overflow: hidden;
+                        " class="class-item ${getSubjectClass(classItem.subject)}">
+                            <div style="font-weight: 600; font-size: 11px; margin-bottom: 2px;">${classItem.time}</div>
+                            <div style="font-weight: 500; font-size: 12px; margin-bottom: 2px; line-height: 1.2;">${classItem.subject}</div>
+                            <div style="font-size: 10px; opacity: 0.9;">📍 ${classItem.room}</div>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+            });
+            
+            html += '</div></div>';
+            return html;
+        }
+
+        function renderDayView(selectedDate) {
+            const dayNames = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+            const monthNames = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 
+                              'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+            
+            const date = new Date(selectedDate);
+            const dayClasses = getClassesForDate(date).sort((a, b) => a.time.localeCompare(b.time));
+            const todayView = document.getElementById('todayView').querySelector('.today-view');
+            
+            const dateStr = `${date.getDate()} ${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+            const dayStr = dayNames[date.getDay()];
+            
+            if (dayClasses.length === 0) {
+                todayView.innerHTML = `
+                    <div class="today-header">
+                        <div class="today-date">${dateStr}</div>
+                        <div class="today-day">${dayStr}</div>
+                    </div>
+                    <div class="empty-state">
+                        <div class="empty-icon">🎉</div>
+                        <h3>Brak zajęć tego dnia!</h3>
+                        <p>Dzień wolny od zajęć</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            todayView.innerHTML = `
+                <div class="today-header">
+                    <div class="today-date">${dateStr}</div>
+                    <div class="today-day">${dayStr}</div>
+                </div>
+                <div class="today-classes">
+                    ${dayClasses.map(c => `
+                        <div class="list-class-item ${getSubjectClass(c.subject)}">
+                            <div class="class-time">🕐 ${c.time}</div>
+                            <div class="class-name"><strong>${c.subject}</strong></div>
+                            <div class="class-room">📍 ${c.room} | Grupa: ${c.group}</div>
+                            <div class="class-room">📅 ${c.dates}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            currentView = 'today';
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('[data-view="today"]').classList.add('active');
+            document.querySelectorAll('.schedule-container').forEach(c => c.classList.remove('active'));
+            document.getElementById('todayView').classList.add('active');
+        }
+
+        function renderLegend() {
+            return `
+                <div class="legend">
+                    <h3 style="grid-column: 1/-1; margin-bottom: 8px;">Legenda kolorów:</h3>
+                    <div class="legend-item">
+                        <div class="legend-color subject-medycyna"></div>
+                        <span>Medycyna ratunkowa</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color subject-chirurgia"></div>
+                        <span>Chirurgia</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color subject-pediatria"></div>
+                        <span>Pediatria</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color subject-farmakologia"></div>
+                        <span>Farmakologia</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color subject-choroby"></div>
+                        <span>Choroby wewnętrzne</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color subject-ortopedia"></div>
+                        <span>Ortopedia</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color subject-neurochirugia"></div>
+                        <span>Neurochirugia</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color subject-jezyk"></div>
+                        <span>Język obcy</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color subject-wf"></div>
+                        <span>WF</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color subject-taktyczna"></div>
+                        <span>Medycyna taktyczna</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSchedule() {
+            if (currentView === 'week') {
+                renderWeekView();
+            } else if (currentView === 'today') {
+                renderTodayView();
+            } else if (currentView === 'calendar') {
+                renderCalendarView();
+            }
+        }
+
+        searchInput.addEventListener('input', function() {
+            showSuggestions(this.value);
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.search-box')) {
+                suggestionsBox.classList.remove('active');
+            }
+            
+            if (e.target.closest('.calendar-day') && !e.target.closest('.other-month')) {
+                const dayElement = e.target.closest('.calendar-day');
+                const selectedDate = dayElement.dataset.date;
+                if (selectedDate) {
+                    renderDayView(selectedDate);
+                }
+            }
+        });
+
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                currentView = this.dataset.view;
+                
+                document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                document.querySelectorAll('.schedule-container').forEach(c => c.classList.remove('active'));
+                document.getElementById(currentView + 'View').classList.add('active');
+                
+                if (currentStudent) {
+                    renderSchedule();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
